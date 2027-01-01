@@ -18,7 +18,10 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyR' && (game.phase === 'won' || game.paused)) game.command('restart');
   else if (e.code === 'Escape' || e.code === 'KeyP') game.command('pause');
 });
-let bot = null; if (demo) { game.command('start'); bot = new Autopilot(game, domHands(renderer.domElement), SENSITIVITY); }
+let bot = null;
+const attachBot = () => { bot = demo ? new Autopilot(game, domHands(renderer.domElement), SENSITIVITY) : null; };
+game.on('restarted', attachBot);
+if (demo) { game.command('start'); attachBot(); }
 globalThis.__A3GAME_GAME__ = { getState: () => game.getState(), game };
 let lastYaw = 0, idle = 0;
 function assist(input) {
