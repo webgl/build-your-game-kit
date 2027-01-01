@@ -47,6 +47,8 @@ Open the address it prints. Add `?demo=1` to the address and the game plays itse
 
 ## Credit and licences
 
+Our prompts and games are under the [MIT License](LICENSE): use them, change them and share them, and keep the licence note with them. That covers everything here except the files in each game's `src/vendor/a3game`.
+
 GameFactory-3A is by [OpenDCAI](https://github.com/OpenDCAI), under the Apache License 2.0. Each game carries some of its code in `src/vendor/a3game`, with the licence and our one change beside it. [three.js](https://threejs.org) is under the MIT License.
 
 AI coding agents built the games from these prompts for [webgpu.com](https://webgpu.com), where we cover the best work on the 3D web.
