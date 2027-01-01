@@ -6,14 +6,12 @@ The same small browser game, in plain shapes first and then in three worlds. Eve
 
 **On your phone?** Save this page for later. You need a computer with a keyboard to play the games or build your own.
 
-| What you get | Where |
-| --- | --- |
-| **The repo we used:** GameFactory-3A by OpenDCAI, a free, open-source guide for AI coding agents | [OpenDCAI/GameFactory-3A](https://github.com/OpenDCAI/GameFactory-3A) |
-| **Our prompts:** the exact words we gave the agents | [prompts](prompts) |
-| **Game 1:** at dusk, lighting street lamps | [games/2-lamplighter](games/2-lamplighter) |
-| **Game 2:** under the sea | [games/3-under-the-sea](games/3-under-the-sea) |
-| **Game 3:** in space | [games/4-space](games/4-space) |
-| **The plain version:** a red capsule and simple shapes, with the same rules | [games/1-plain-shapes](games/1-plain-shapes) |
+## What's in the kit
+
+- **The repo we used:** [GameFactory-3A](https://github.com/OpenDCAI/GameFactory-3A) by OpenDCAI, a free, open-source guide for AI coding agents
+- **Our prompts:** [the exact words we gave the agents](prompts)
+- **Three games:** [at dusk](games/2-lamplighter), [under the sea](games/3-under-the-sea) and [in space](games/4-space)
+- **The plain version:** [a red capsule and simple shapes](games/1-plain-shapes), with the same rules
 
 ## The one line to remember
 
