@@ -1,0 +1,7 @@
+{
+  "schema": "gamefactory3a.mechanic_contract.v1", "contract_version": 1, "gameplay_module": "src/mechanics/game.js",
+  "state": ["phase", "paused", "mode", "time", "lampsLit", "lampsTotal", "falls", "beaconLit", "beaconBurning", "prompt", "position", "yaw", "grounded", "gliding", "speed", "shadowsAlive"],
+  "events": ["started", "restarted", "title", "paused", "resumed", "jump", "land", "footstep", "glide_start", "glide_end", "lamp_lighting", "lamp_lit", "beacon_lighting", "beacon_lit", "beacon_burning", "shadow_gone", "denied", "caught", "fell", "respawn", "won"],
+  "commands": ["start", "restart", "pause", "title"],
+  "public_api_paths": ["src/mechanics/game.js"]
+}

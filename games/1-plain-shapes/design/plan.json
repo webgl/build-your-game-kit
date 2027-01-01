@@ -1,0 +1,19 @@
+{
+  "game": "Lamplighter", "engine": "three_js", "loop": "see the next dark lamp -> cross the gap (run, jump, glide) -> slip past the shadows -> light it -> the island wakes and its shadows dissolve -> next",
+  "style": "storybook dusk: coral under the sun, blue behind you; unlit islands are cold and drained, lamplight gives the colour back",
+  "defaults_chosen": ["E lights a lamp", "lamps are lit in order, so a missed lamp can never strand the player", "falling costs only the walk from the last lit lamp", "Esc or P pauses"],
+  "chapters": [
+    { "id": "c1", "isle": "home", "teaches": "run, light", "lamp": 0 }, { "id": "c2", "isle": "garden", "teaches": "jump and glide; a shadow seen from afar", "lamp": 1 },
+    { "id": "c3", "isle": "ruins", "practises": "a shadow crossing the path", "lamp": 2 }, { "id": "c4", "isle": "hill", "practises": "climbing jumps, two shadows", "lamp": 3 },
+    { "id": "c5", "isle": "orchard", "combines": "the long glide down, two shadows", "lamp": 4 }, { "id": "c6", "isle": "light", "payoff": "the lighthouse wakes and its light runs back over every island" } ],
+  "whitebox_cues": [ { "id": "goal", "color": "#ffcc55", "secondary_cue": "tall thin post" }, { "id": "hazard", "color": "#221133", "secondary_cue": "always moving; later two eyes and a stain on the ground" }, { "id": "player", "color": "#ff5555", "secondary_cue": "centre of frame" } ],
+  "feedback": [
+    { "event": "lamp_lit", "cue": "flame, sparks, a wave of colour, flowers open, windows light, chord", "camera": "side shot, 0.05 u for 0.42 s, 2.4 deg", "reduced_motion": "shot cuts, no pulse; colour and count remain" },
+    { "event": "land", "cue": "squash, dust, thud", "camera": "up to 0.12 u for 0.22 s above 7 m/s", "reduced_motion": "no pulse" },
+    { "event": "caught", "cue": "iris closes on the player, dark burst, low growl", "camera": "0.2 u for 0.4 s", "reduced_motion": "iris only" },
+    { "event": "glide_start", "cue": "umbrella pops open, embers, wind", "camera": "pulls back, 60 deg", "reduced_motion": "cut" },
+    { "event": "beacon_burning", "cue": "beams, sparks, world-wide wave of colour, chord", "camera": "climbs the tower, then looks back over the chain", "reduced_motion": "no pulse" } ],
+  "tasks": [
+    { "id": "t1", "stage": "mechanic", "result": "rules, layout, autopilot", "status": "done", "evidence": "npm test" }, { "id": "t2", "stage": "whitebox", "result": "plain shapes, camera, HUD", "status": "done", "evidence": "demo played in Chrome before any art" },
+    { "id": "t3", "stage": "asset", "result": "procedural islands, props, character, lamps, shadows, sky, sound", "status": "done", "source": "procedural" }, { "id": "t4", "stage": "validation", "result": "played, recorded, reviewed, fixed", "status": "done", "evidence": "tools/play.mjs, tools/perf.mjs, shots/review.mp4" } ]
+}

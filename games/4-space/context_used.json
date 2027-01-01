@@ -1,0 +1,5 @@
+{
+  "schema": "gamefactory3a.context_used.v1", "engine_api": "agent_skills/engine_context/three_js_api.md",
+  "examples": [ { "role": "mechanic_example", "path": "engine_adapters/three_js/examples/explorer-example/src/explorer.js", "purpose": "camera-relative movement; one height function for mesh and rules" }, { "role": "mechanic_example", "path": "engine_adapters/three_js/examples/README.md", "purpose": "choosing the reference by camera" } ],
+  "vendored": ["engine/game-feel.js", "engine/vfx-kit.js", "engine/visual-kit.js", "engine/input-router.js", "data-types/runtime-types.js (one line changed: no wall clock)"]
+}

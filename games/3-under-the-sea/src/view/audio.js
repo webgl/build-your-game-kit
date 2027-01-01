@@ -1,0 +1,34 @@
+// Every sound is synthesised, and everything is heard through water. Starts on the first real gesture, as browsers require; the game never waits for it.
+import { createSeededRandom } from '../vendor/a3game/engine/visual-kit.js';
+const SCALE = [220, 261.63, 329.63, 392, 440, 523.25, 659.26, 783.99];
+export function createAudio(game) {
+  let ctx, out, wet, deep, noise, flow, flowBand, pad = [], blip = createSeededRandom(77), nextBlub = 0, nextPing = 4;
+  const start = (e) => {
+    if (ctx || e?.demo || !e?.isTrusted) return;
+    try { ctx = new AudioContext(); } catch { return; }
+    const rand = createSeededRandom(12), buffer = (s, f) => { const b = ctx.createBuffer(2, ctx.sampleRate * s, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = f(i / d.length, rand); } return b; };
+    out = ctx.createGain(); out.gain.value = 0.55; const comp = ctx.createDynamicsCompressor(); out.connect(comp).connect(ctx.destination); deep = ctx.createBiquadFilter(); deep.type = 'lowpass'; deep.frequency.value = 2600; deep.connect(out);
+    let low = 0; const verb = ctx.createConvolver(); verb.buffer = buffer(4.6, (t, r) => { low += ((r() * 2 - 1) - low) * 0.35; return low * 2.2 * Math.pow(1 - t, 2.4); }); wet = ctx.createGain(); wet.gain.value = 0.75; wet.connect(verb).connect(out);
+    noise = buffer(3, (t, r) => r() * 2 - 1); const src = ctx.createBufferSource(); src.buffer = noise; src.loop = true; flowBand = ctx.createBiquadFilter(); flowBand.type = 'lowpass'; flowBand.frequency.value = 170; flow = ctx.createGain(); flow.gain.value = 0.2; src.connect(flowBand).connect(flow).connect(out); src.start();
+    pad = [55, 110, 164.81, 220, 261.63, 329.63, 493.88].map((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(), slow = ctx.createOscillator(), depth = ctx.createGain(); o.type = 'sine'; o.frequency.value = f; slow.frequency.value = 0.07 + i * 0.023; depth.gain.value = f * 0.004; slow.connect(depth).connect(o.frequency); g.gain.value = 0; o.connect(g); g.connect(deep); g.connect(wet); o.start(); slow.start(); return g; }); mix();
+  };
+  const mix = () => { if (ctx) pad.forEach((g, i) => g.gain.setTargetAtTime(i <= game.lit + (game.beacon.burning ? 1 : 0) ? (i < 2 ? 0.085 : 0.026) : 0, ctx.currentTime, 1.4)); };
+  const tone = (f, at, len, vol, { to = f, type = 'sine', rise = 0.01, dry = 1 } = {}) => { const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain(), d = ctx.createGain(); d.gain.value = dry; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(1e-4, t + len); o.connect(g); g.connect(d).connect(deep); g.connect(wet); o.start(t); o.stop(t + len + 0.05); };
+  // A bubble is a short sine that slides up as it rises.
+  const blub = (at = 0, vol = 0.05, f = 260 + blip() * 520) => tone(f, at, 0.055 + blip() * 0.05, vol, { to: f * (1.7 + blip()), rise: 0.006 });
+  const blubs = (n, span, vol) => { for (let i = 0; i < n; i++) blub(blip() * span, vol * (0.5 + blip() * 0.5)); };
+  const wash = (freq, len, vol, to = freq, q = 0.7) => { const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; f.type = 'lowpass'; f.Q.value = q; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(1e-3, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.12, len * 0.25)); g.gain.exponentialRampToValueAtTime(1e-4, t + len); s.connect(f).connect(g); g.connect(out); g.connect(wet); s.start(t, (freq % 7) / 4); s.stop(t + len); };
+  const bell = (f, at, vol) => { tone(f, at, 3.2, vol, { rise: 0.02 }); tone(f * 2.004, at, 2.0, vol * 0.35, { rise: 0.02 }); tone(f * 3.01, at, 0.9, vol * 0.14); };
+  const whale = (at, f, vol) => { for (const [m, v] of [[1, 1], [2.01, 0.3], [3.02, 0.1]]) { const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(f * m, t); o.frequency.linearRampToValueAtTime(f * 1.5 * m, t + 0.9); o.frequency.linearRampToValueAtTime(f * 1.32 * m, t + 1.8); o.frequency.linearRampToValueAtTime(f * 0.72 * m, t + 3.2); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + 0.7); g.gain.setValueAtTime(vol * v, t + 1.9); g.gain.linearRampToValueAtTime(0, t + 3.3); o.connect(g); g.connect(wet); g.connect(deep); o.start(t); o.stop(t + 3.4); } };
+  for (const t of ['pointerdown', 'keydown']) window.addEventListener(t, start);
+  const play = (type, fn) => game.on(type, (d) => { if (ctx) fn(d); });
+  play('footstep', () => { wash(420, 0.13, 0.13, 140); tone(92, 0, 0.09, 0.08, { to: 60 }); }); play('jump', () => { wash(300, 0.35, 0.22, 900); blubs(5, 0.25, 0.06); }); play('land', ({ speed }) => { wash(260, 0.32, Math.min(0.5, 0.1 + speed * 0.03), 70); blubs(3, 0.2, 0.05); });
+  play('glide_start', () => { tone(196, 0, 0.7, 0.1, { to: 294, rise: 0.15 }); tone(294, 0.08, 0.7, 0.06, { to: 440, rise: 0.15 }); blubs(6, 0.4, 0.04); if (game.lit === 4) { whale(0.9, 92, 0.2); whale(3.4, 116, 0.13); } }); play('glide_end', () => tone(330, 0, 0.45, 0.05, { to: 210, rise: 0.05 }));
+  play('lamp_lit', ({ index }) => { wash(160, 1.4, 0.4, 1500); [0, 2, 4, 5].forEach((n, i) => bell(SCALE[(index + n) % 8] * (index + n > 7 ? 2 : 1), 0.06 + i * 0.14, 0.13)); blubs(16, 1.6, 0.045); mix(); });
+  play('beacon_lit', () => { blubs(14, 1.6, 0.05); [220, 261.63, 329.63, 392, 440, 523.25].forEach((f, i) => bell(f, 0.2 + i * 0.26, 0.07)); });
+  play('beacon_burning', () => { [110, 164.81, 220, 329.63, 440, 523.25, 659.26, 880].forEach((f, i) => bell(f, i * 0.11, 0.11)); wash(120, 2.6, 0.5, 1800); blubs(30, 3, 0.04); whale(1.6, 98, 0.24); whale(5.4, 131, 0.2); whale(9.4, 87, 0.18); mix(); });
+  play('shadow_gone', () => { wash(900, 0.7, 0.2, 120); blubs(6, 0.4, 0.04); }); play('caught', () => { tone(130, 0, 0.8, 0.28, { type: 'triangle', to: 38 }); wash(500, 0.8, 0.45, 60); blubs(18, 0.8, 0.06); }); play('fell', () => { wash(600, 0.9, 0.3, 80); blubs(10, 0.7, 0.05); }); play('denied', () => { tone(147, 0, 0.2, 0.12, { type: 'triangle' }); tone(123, 0.16, 0.28, 0.12, { type: 'triangle' }); });
+  for (const e of ['restarted', 'title']) game.on(e, mix);
+  return { update() { if (!ctx) return; const now = ctx.currentTime, p = game.player, k = Math.min(1, Math.hypot(p.vx, p.vy, p.vz) / 14); flow.gain.setTargetAtTime(0.17 + (p.grounded ? 0.03 : 0.3) * k, now, 0.25); flowBand.frequency.setTargetAtTime(150 + k * 420, now, 0.3);
+    if (now > nextBlub && !game.paused) { nextBlub = now + 1.3 + blip() * 0.9; for (let i = 0; i < 5; i++) blub(i * 0.07 + blip() * 0.05, 0.035); } if (now > nextPing && !game.paused) { nextPing = now + 7 + blip() * 4; tone(1174, 0, 1.3, 0.018, { rise: 0.004, dry: 0.5 }); } } };
+}
