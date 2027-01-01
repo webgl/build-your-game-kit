@@ -12,6 +12,12 @@ const scene = new THREE.Scene(), game = new LamplighterGame(), controls = create
 const cam = createCamera(game, controls), view = createWhitebox(scene, game), hud = createHud(document.getElementById('hud'), game, { visible: q.get('hud') !== '0' });
 const resize = () => { renderer.setSize(innerWidth, innerHeight); cam.resize(innerWidth / innerHeight); }; addEventListener('resize', resize); resize();
 const face = () => controls.router.setLook(game.player.yaw, 0); for (const e of ['started', 'restarted', 'respawn']) game.on(e, face);
+addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  if (e.code === 'Enter' && game.phase === 'title') { game.command('start'); controls.frame(); }
+  else if (e.code === 'KeyR' && (game.phase === 'won' || game.paused)) game.command('restart');
+  else if (e.code === 'Escape' || e.code === 'KeyP') game.command('pause');
+});
 let bot = null; if (demo) { game.command('start'); bot = new Autopilot(game, domHands(renderer.domElement), SENSITIVITY); }
 globalThis.__A3GAME_GAME__ = { getState: () => game.getState(), game };
 let lastYaw = 0, idle = 0;
