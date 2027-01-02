@@ -1,4 +1,4 @@
-# The game kit: one game, three worlds
+# The game playbook: one game, three worlds
 
 ![The same run in plain shapes, at dusk, under the sea and in space](preview.gif)
 
@@ -6,7 +6,7 @@ The same small browser game, in plain shapes first and then in three worlds. Eve
 
 **On your phone?** Save this page for later. You need a computer with a keyboard to play the games or build your own.
 
-## What's in the kit
+## What's in the playbook
 
 - **The repo we used:** [GameFactory-3A](https://github.com/OpenDCAI/GameFactory-3A) by OpenDCAI, a free, open-source guide for AI coding agents
 - **Our prompts:** [the exact words we gave the agents](prompts)
@@ -29,7 +29,7 @@ Say that to your coding agent. While the game is only shapes, a jump that's too 
 
 ## Play ours
 
-You need [Node.js](https://nodejs.org). Download this kit (the green **Code** button, then **Download ZIP**), open a terminal in one of the game folders and run:
+You need [Node.js](https://nodejs.org). Download this playbook (the green **Code** button, then **Download ZIP**), open a terminal in one of the game folders and run:
 
 ```bash
 npm install --ignore-scripts
